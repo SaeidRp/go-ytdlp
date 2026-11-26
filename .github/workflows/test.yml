@@ -1,5 +1,8 @@
 name: test
 
+# Self-contained (upstream's version calls the maintainer's reusable workflows,
+# which need permissions and secrets this fork doesn't grant, so it never starts).
+
 on:
   pull_request:
     branches: [master]
@@ -10,18 +13,22 @@ on:
     paths-ignore: [".gitignore", "**/*.md", ".github/ISSUE_TEMPLATE/**"]
   workflow_dispatch: {} # the updater dispatches this after its pushes
 
+permissions:
+  contents: read
+
 jobs:
   go-test:
-    uses: lrstanley/.github/.github/workflows/lang-go-test-matrix.yml@master
-    permissions:
-      contents: read
-    with: { num-minor: 1, num-patch: 2 }
-  go-lint:
-    uses: lrstanley/.github/.github/workflows/lang-go-lint.yml@master
-    permissions:
-      checks: write
-      contents: read
-      pull-requests: read
-      security-events: write
-      statuses: write
-    secrets: inherit
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+
+      - run: go vet ./...
+
+      - run: go test -v -race -timeout 5m -count 3 ./...
+        env:
+          GORACE: exitcode=1 halt_on_error=1
