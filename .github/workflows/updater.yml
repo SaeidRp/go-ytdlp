@@ -3,7 +3,8 @@ name: updater
 # Regenerates the CLI bindings whenever yt-dlp publishes a release and commits
 # the result to master (same idea as upstream's updater, without its
 # maintainer-specific actions and tokens). The job runs go vet and the tests
-# itself, because pushes made with GITHUB_TOKEN don't trigger other workflows.
+# itself, and dispatches the test workflow after pushing, because pushes made
+# with GITHUB_TOKEN don't trigger other workflows (dispatches do).
 
 on:
   schedule:
@@ -12,6 +13,7 @@ on:
 
 permissions:
   contents: write
+  actions: write # dispatch the test workflow
 
 concurrency:
   group: updater
@@ -56,6 +58,7 @@ jobs:
         env:
           LATEST: ${{ steps.version.outputs.latest }}
           CURRENT: ${{ steps.version.outputs.current }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -66,3 +69,4 @@ jobs:
           fi
           git commit -m "chore(deps): update yt-dlp from ${CURRENT} to ${LATEST}"
           git push origin HEAD:master
+          gh workflow run test.yml --ref master

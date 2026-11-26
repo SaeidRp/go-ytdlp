@@ -8,6 +8,7 @@ on:
   push:
     branches: [master]
     paths-ignore: [".gitignore", "**/*.md", ".github/ISSUE_TEMPLATE/**"]
+  workflow_dispatch: {} # the updater dispatches this after its pushes
 
 jobs:
   go-test:
