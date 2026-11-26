@@ -7,7 +7,7 @@ name: updater
 
 on:
   schedule:
-    - cron: "0 */6 * * *" # every 6 hours
+    - cron: "17 */6 * * *" # every 6 hours, off the top of the hour where GitHub drops queued schedule runs
   workflow_dispatch: {}
 
 permissions:
@@ -59,7 +59,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Makefile ./*.gen.go ./*.gen_test.go optiondata/*.gen.go optiondata/json-schema.json go.mod go.sum cmd/*/go.mod cmd/*/go.sum
+          git add Makefile ./*.gen.go ./*.gen_test.go optiondata/*.gen.go optiondata/json-schema.json go.mod go.sum cmd/go.mod cmd/go.sum
           if git diff --cached --quiet; then
             echo "nothing to commit"
             exit 0
