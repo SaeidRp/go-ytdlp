@@ -9,8 +9,8 @@ require (
 	github.com/iancoleman/strcase v0.3.0
 	github.com/invopop/jsonschema v0.14.0
 	github.com/lmittmann/tint v1.2.1
-	github.com/saeidrp/go-ytdlp v1.5.4
 	github.com/mitchellh/go-wordwrap v1.0.1
+	github.com/saeidrp/go-ytdlp v1.5.4
 )
 
 require (
